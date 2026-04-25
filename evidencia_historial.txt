@@ -1,0 +1,341 @@
+EVIDENCIA DE DESARROLLO — TRES RAYAS GAME
+==========================================
+
+PROYECTO: Juego de 3 en Raya con temática dominicana
+AUTOR: Felix De los Santos — 100658633
+INSTITUCIÓN: UASD — Universidad Autónoma de Santo Domingo
+FECHA: Abril 2026
+
+---
+
+SESIÓN 1 — Configuración inicial del proyecto
+----------------------------------------------
+
+Se creó la estructura base del proyecto usando Vite como herramienta de build.
+Se organizaron las carpetas src/components/ y src/hooks/ para separar
+componentes visuales de lógica reutilizable.
+
+Se añadió lucide-react como librería de iconos SVG para evitar el uso de
+emojis y tener iconos escalables y accesibles.
+
+Archivos creados:
+- package.json (dependencias: react, react-dom, lucide-react, vite)
+- vite.config.js
+- index.html
+- src/main.jsx
+- src/App.jsx
+
+
+SESIÓN 2 — Lógica del juego (useGameLogic)
+-------------------------------------------
+
+Se creó el hook personalizado useGameLogic.js con toda la lógica del juego.
+
+El estado del juego se maneja como un objeto unificado:
+{ board: Array(9).fill(null), isXNext: true }
+
+Esto garantiza que board e isXNext se actualicen de forma atómica
+en un solo setState, evitando estados inconsistentes entre renders.
+
+Funciones implementadas:
+- calculateWinner: revisa las 8 combinaciones ganadoras posibles
+- handlePlay: registra la jugada con guard para casilla ocupada o juego terminado
+- resetGame: limpia el estado y elimina la clave de localStorage
+
+Se implementó persistencia con localStorage usando useEffect:
+- GAME_KEY = 'tres_rayas_state'
+- El estado se guarda automáticamente en cada cambio
+- Al cargar la página se recupera el estado guardado
+
+
+SESIÓN 3 — Tema light/dark (useTheme)
+--------------------------------------
+
+Se creó el hook useTheme.js para manejar el modo claro y oscuro.
+
+Lógica de inicialización:
+1. Lee localStorage primero (preferencia guardada del usuario)
+2. Si no existe, detecta la preferencia del sistema con window.matchMedia
+3. Si tampoco hay preferencia del sistema, usa 'light' por defecto
+
+Al cambiar el tema, useEffect aplica data-theme en el elemento <html>,
+lo que activa los tokens CSS del modo correspondiente sin necesidad
+de JavaScript adicional en los componentes.
+
+Se definieron tokens CSS en dos capas:
+- :root → valores para modo claro
+- [data-theme='dark'] → valores para modo oscuro
+
+
+SESIÓN 4 — Componentes con lucide-react
+----------------------------------------
+
+Se construyeron los 5 componentes de la interfaz:
+
+Square.jsx
+  Casilla individual del tablero. Usa <X /> y <Circle /> de lucide-react
+  para representar los símbolos de cada jugador. Aplica clase --winning
+  con animación pulse cuando forma parte del combo ganador.
+
+Board.jsx
+  Renderiza el grid 3x3 usando CSS Grid. Recibe el array de casillas
+  y delega cada una a Square con su índice y estado correspondiente.
+
+Status.jsx
+  Muestra el estado actual del juego. Tiene tres estados visuales:
+  turno actual, ganador con mensajes personalizados, y empate.
+  Usa Trophy y Handshake de lucide-react como iconos de estado.
+
+ThemeToggle.jsx
+  Botón en el header que alterna entre modo claro y oscuro.
+  Muestra <Sun /> en modo oscuro y <Moon /> en modo claro.
+
+Game.jsx
+  Componente contenedor principal. Integra todos los sub-componentes,
+  maneja el audio con useRef y contiene el regulador de volumen.
+
+
+SESIÓN 5 — Audio y regulador de volumen
+-----------------------------------------
+
+Se añadió el archivo Es_Mejor.mp3 en la carpeta public/ para que
+Vite lo sirva como asset estático accesible desde /Es_Mejor.mp3.
+
+Se implementó el manejo de audio con useRef:
+- audioRef apunta al elemento <audio> del DOM
+- El volumen inicial arranca en 0.25 (25%) para no sorprender al usuario
+- useEffect detecta cuando isGameOver cambia a true y reproduce la canción
+- Al reiniciar, el audio se pausa y regresa al inicio
+
+El regulador de volumen es un <input type="range"> con:
+- min="0", max="1", step="0.05"
+- defaultValue={0.25} para arrancar bajito
+- onChange actualiza audioRef.current.volume en tiempo real
+- El ícono cambia entre Volume2 y VolumeX según el nivel
+
+
+SESIÓN 6 — Nombres y mensajes personalizados
+---------------------------------------------
+
+Se actualizaron los nombres de los jugadores como constantes en useGameLogic.js:
+
+PLAYERS = { X: 'Ruben Yuca', O: 'Pedro El Suave' }
+
+Los mensajes finales son dinámicos con el nombre del jugador:
+
+Al ganar:  "El hueso [nombre del ganador] que duro"
+Al perder: "Mierda [nombre del perdedor] te jodiste"
+
+Ambos mensajes se muestran simultáneamente en el Status al terminar
+la partida, identificando claramente quién ganó y quién perdió.
+
+
+SESIÓN 7 — Pruebas manuales
+-----------------------------
+
+Pruebas de juego:
+[OK] Click en casilla vacía registra X o O correctamente
+[OK] Los turnos alternan entre Ruben Yuca y Pedro El Suave
+[OK] No se puede marcar una casilla ya ocupada
+[OK] No se puede jugar después de que hay ganador
+[OK] Ganador en fila: casillas 0-1-2, 3-4-5, 6-7-8
+[OK] Ganador en columna: casillas 0-3-6, 1-4-7, 2-5-8
+[OK] Ganador en diagonal: casillas 0-4-8, 2-4-6
+[OK] Las casillas ganadoras se marcan con animación dorada
+[OK] Empate detectado cuando el tablero está lleno sin ganador
+[OK] Botón Reiniciar limpia el tablero y localStorage
+
+Pruebas de tema:
+[OK] El toggle cambia entre modo claro y oscuro inmediatamente
+[OK] El tema persiste al recargar la página
+[OK] La primera visita respeta la preferencia del sistema operativo
+
+Pruebas de localStorage:
+[OK] El estado del tablero se restaura al recargar
+[OK] Reiniciar elimina el estado del juego pero mantiene el tema
+
+Pruebas de audio:
+[OK] La música suena al terminar la partida
+[OK] El volumen arranca al 25%
+[OK] El regulador ajusta el volumen en tiempo real
+[OK] El audio se detiene al reiniciar la partida
+
+Pruebas de responsive:
+[OK] El layout se adapta correctamente en desktop
+[OK] El layout se adapta correctamente en móvil (375px)
+
+
+SESIÓN 8 — Corrección de repetición en mensajes de victoria
+-----------------------------------------------------------
+
+Se identificó que en Status.jsx el nombre del ganador se repetía en dos líneas:
+- Línea 1: "Ruben Yuca gana"
+- Línea 2: "El hueso Ruben Yuca que duro" ← repetición innecesaria
+
+Se modificó la línea 2 para eliminar la redundancia:
+- Antes: "El hueso {winnerName} que duro"
+- Después: "El hueso que duro"
+
+Ahora el mensaje es más limpio y evita la repetición del nombre.
+
+
+SESIÓN 9 — Mejora del sistema de audio
+----------------------------------------
+
+Se modificó la lógica de reproducción de audio para que la música
+continúe sonando durante toda la partida, incluso cuando termina.
+
+Cambios realizados:
+
+1. Elemento <audio>:
+   - Antes: loop={false}
+   - Después: loop={true}
+   Ahora la música se repite infinitamente sin pausas.
+
+2. useEffect de control de audio:
+   - Antes: Reproducía al iniciar y pausaba cuando isGameOver=true
+   - Después: Solo reproduce una vez al montar el componente
+
+   Código anterior:
+   ```
+   useEffect(() => {
+     if (!isGameOver) {
+       audio.play()
+     } else {
+       audio.pause()
+     }
+   }, [isGameOver])
+   ```
+
+   Código nuevo:
+   ```
+   useEffect(() => {
+     audio.play()
+   }, [])
+   ```
+
+3. Resultado:
+   - La música inicia al cargar el juego
+   - Continúa sonando sin interrupciones durante toda la partida
+   - Se repite infinitamente con loop={true}
+   - El regulador de volumen sigue funcionando normalmente
+
+
+SESIÓN 10 — Corrección de audio al reiniciar partida
+-----------------------------------------------------
+
+Se identificó un problema: cuando se presionaba el botón "Reiniciar Partida",
+la música no volvía a reproducirse.
+
+Cambio en handleReset():
+
+Antes:
+```
+audioRef.current.pause()
+audioRef.current.currentTime = 0
+resetGame()
+```
+
+Después:
+```
+resetGame()
+audioRef.current.currentTime = 0
+audioRef.current.play().catch(() => {})
+```
+
+Ahora al reiniciar, la música se reinicia desde el principio y se reproduce
+automáticamente, brindando continuidad sonora durante toda la experiencia del juego.
+
+
+SESIÓN 11 — Integración de bandera dominicana como icono
+---------------------------------------------------------
+
+Se reemplazó el icono Flag de lucide-react con la bandera dominicana
+en el header del juego (junto a "Tres Rayas").
+
+Cambios realizados:
+
+1. Game.jsx:
+   - Eliminó import de { Flag } de lucide-react
+   - Sustituyó <Flag /> por <img src="/rd-flag.png" alt="Bandera Dominicana" />
+
+2. index.html:
+   - Agregó <link rel="icon" type="image/png" href="/rd-flag.png" />
+   - Ahora la bandera dominicana aparece como favicon en la pestaña del navegador
+
+3. Se utilizó el archivo rd-flag.png proporcionado en la carpeta public/
+
+Resultado:
+- El header ahora muestra la bandera dominicana en lugar del icono genérico
+- La pestaña del navegador también muestra la bandera dominicana como favicon
+- Refuerza la temática dominicana del juego
+
+
+SESIÓN 13 — Ajuste de tamaño de bandera
+----------------------------------------
+
+Se ajustó el tamaño del icono de bandera en Game.css.
+
+Cambio en .flag-icon:
+
+Antes:
+```
+color: var(--rd-red);
+flex-shrink: 0;
+```
+
+Después:
+```
+width: 32px;
+height: 32px;
+flex-shrink: 0;
+object-fit: contain;
+```
+
+Especificaciones:
+- Tamaño: 32x32 píxeles
+- object-fit: contain asegura que la imagen se ajuste sin distorsionarse
+- Mantiene la proporción de la imagen
+- Se adapta correctamente con el diseño del header
+
+La bandera ahora tiene un tamaño proporcional y no rompe el diseño del juego.
+
+---
+
+TECNOLOGÍAS UTILIZADAS
+=======================
+
+- React 18.2.0
+- Vite 4.3.9
+- JavaScript ES6+
+- CSS3 (Grid, Custom Properties, Animations)
+- lucide-react 0.383.0
+- localStorage API
+- Web Audio API (HTMLAudioElement via useRef)
+
+---
+
+ESTRUCTURA FINAL DEL PROYECTO
+==============================
+
+tres-rayas-game/
+├── public/
+│   └── Es_Mejor.mp3
+├── src/
+│   ├── components/
+│   │   ├── Board.jsx / Board.css
+│   │   ├── Game.jsx / Game.css
+│   │   ├── Square.jsx / Square.css
+│   │   ├── Status.jsx / Status.css
+│   │   └── ThemeToggle.jsx / ThemeToggle.css
+│   ├── hooks/
+│   │   ├── useGameLogic.js
+│   │   └── useTheme.js
+│   ├── App.jsx
+│   ├── index.css
+│   └── main.jsx
+├── index.html
+├── package.json
+├── vite.config.js
+├── README.md
+└── evidencia_historial.txt

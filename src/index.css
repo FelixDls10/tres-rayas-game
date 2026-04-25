@@ -1,0 +1,101 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap');
+
+/* ─── TOKENS ─── */
+:root {
+  /* Brand */
+  --rd-blue:   #003d7a;
+  --rd-red:    #ce1126;
+  --rd-gold:   #f0a500;
+
+  /* Light Mode */
+  --bg-page:      #f0f2f5;
+  --bg-card:      #ffffff;
+  --bg-board:     #e8ecf0;
+  --bg-square:    #ffffff;
+  --bg-square-h:  #eaf1fb;
+
+  --text-primary:   #0d1117;
+  --text-secondary: #5a6472;
+  --text-muted:     #8a95a1;
+
+  --border-color:   #d0d7de;
+  --border-square:  #c0cad4;
+
+  --badge-x-bg:   #ddeeff;
+  --badge-x-text: #003d7a;
+  --badge-o-bg:   #ffe0e3;
+  --badge-o-text: #ce1126;
+
+  --btn-primary-bg:    #003d7a;
+  --btn-primary-hover: #00509e;
+  --btn-primary-text:  #ffffff;
+
+  --shadow-card:   0 4px 24px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+  --shadow-square: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+  --win-bg:     #f0a500;
+  --win-border: #c8860a;
+  --win-text:   #ffffff;
+}
+
+[data-theme='dark'] {
+  --bg-page:    #0d1117;
+  --bg-card:    #161b22;
+  --bg-board:   #0d1117;
+  --bg-square:  #21262d;
+  --bg-square-h:#2d333b;
+
+  --text-primary:   #e6edf3;
+  --text-secondary: #8b949e;
+  --text-muted:     #6e7681;
+
+  --border-color:  #30363d;
+  --border-square: #30363d;
+
+  --badge-x-bg:   #0d2447;
+  --badge-x-text: #79b8ff;
+  --badge-o-bg:   #3d0a10;
+  --badge-o-text: #f97583;
+
+  --btn-primary-bg:    #1f6feb;
+  --btn-primary-hover: #388bfd;
+  --btn-primary-text:  #ffffff;
+
+  --shadow-card:   0 4px 24px rgba(0, 0, 0, 0.4), 0 1px 4px rgba(0, 0, 0, 0.3);
+  --shadow-square: 0 2px 8px rgba(0, 0, 0, 0.3);
+
+  --win-bg:     #b8860b;
+  --win-border: #f0a500;
+  --win-text:   #ffffff;
+}
+
+/* ─── RESET ─── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+#root {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 100vh;
+  padding: 24px 16px;
+}
